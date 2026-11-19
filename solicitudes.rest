@@ -1,0 +1,97 @@
+### ===== AUTH =====
+# Copia el token que devuelve /api/auth/login en la variable de abajo (dura 15 minutos)
+@token = PEGAR_TOKEN_AQUI
+
+### Login con cuenta admin cargada por DataSeeder
+POST http://localhost:8080/api/auth/login HTTP/1.1
+content-type: application/json
+
+{
+    "correo": "admin@milsabores.cl",
+    "password": "admin1234"
+}
+
+### Registrar nuevo cliente
+POST http://localhost:8080/api/auth/registro HTTP/1.1
+content-type: application/json
+
+{
+    "nombre": "Ana",
+    "apellido": "Torres",
+    "correo": "ana@ejemplo.cl",
+    "password": "clave123",
+    "fechaNacimiento": "1995-05-10",
+    "comuna": "Providencia",
+    "calle": "Av. Italia",
+    "numero": "456",
+    "codigoReferencia": "FELICES50"
+}
+
+
+### ===== CATEGORIA =====
+
+### Listar categorias (publico)
+GET http://localhost:8080/api/categoria HTTP/1.1
+
+### Crear categoria (requiere token)
+POST http://localhost:8080/api/categoria HTTP/1.1
+Authorization: Bearer {{token}}
+content-type: application/json
+
+{
+    "codigo": "Tortas_heladas",
+    "nombreCategoria": "Tortas Heladas"
+}
+
+
+### ===== PRODUCTO =====
+
+### Listar productos (publico)
+GET http://localhost:8080/api/producto HTTP/1.1
+
+### Listar productos por categoria (publico)
+GET http://localhost:8080/api/producto/categoria/1 HTTP/1.1
+
+### Crear producto (requiere token)
+POST http://localhost:8080/api/producto HTTP/1.1
+Authorization: Bearer {{token}}
+content-type: application/json
+
+{
+    "codigo": "TC003",
+    "titulo": "Torta Cuadrada de Lúcuma",
+    "imagen": "/img/pasteles/TC001.png",
+    "precio": 46000,
+    "descripcion": "Suave bizcocho relleno con crema de lúcuma y manjar.",
+    "permiteMensaje": true,
+    "categoria": { "idCategoria": 1 }
+}
+
+
+### ===== PEDIDO =====
+
+### Crear pedido (requiere token, calcula subtotal, descuento y total)
+POST http://localhost:8080/api/pedido HTTP/1.1
+Authorization: Bearer {{token}}
+content-type: application/json
+
+{
+    "usuario": { "idUsuario": 2 },
+    "fechaEnvio": "2026-11-25",
+    "comuna": "Providencia",
+    "calle": "Av. Providencia",
+    "numero": "1234",
+    "codigoDescuento": "FELICES50",
+    "tarjeta": "**** **** **** 1234",
+    "detalles": [
+        {
+            "producto": { "idProducto": 1 },
+            "cantidad": 2,
+            "mensajePersonalizado": "Feliz Cumpleaños!"
+        }
+    ]
+}
+
+### Listar todos los pedidos (requiere token)
+GET http://localhost:8080/api/pedido HTTP/1.1
+Authorization: Bearer {{token}}
