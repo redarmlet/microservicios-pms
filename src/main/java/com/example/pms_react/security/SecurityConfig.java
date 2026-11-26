@@ -41,35 +41,39 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                // publicos: auth, catalogo (GET), "/api" y swagger
                 .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/registro").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/categoria", "/api/categoria/**", "/api/producto", "/api/producto/**").permitAll()
-                .requestMatchers("/api", "/api/", "/error").permitAll()
-                .requestMatchers("/doc/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/categoria", "/api/categoria/**", "/api/producto", "/api/producto/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/categoria/**", "/api/producto/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/categoria/**", "/api/producto/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/usuario/perfil").authenticated()
+                .requestMatchers("/api/usuario", "/api/usuario/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/pedido/mis-pedidos").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/pedido").authenticated()
+                .requestMatchers("/api/pedido", "/api/pedido/**").hasRole("ADMIN")
+                .requestMatchers("/api/detallePedido", "/api/detallePedido/**").authenticated()
+                .requestMatchers("/error", "/doc/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .anyRequest().authenticated()
             )
-            // sin token (o con token vencido) responde 401
             .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 
     @Bean
-    public PasswordEncoder passwordEncoder(){
+    public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // evita que Spring cree un usuario en memoria con password generada
     @Bean
-    public UserDetailsService userDetailsService(UsuarioRepository usuarioRepository){
-        return correo -> usuarioRepository.findByCorreo(correo)
+    public UserDetailsService userDetailsService(UsuarioRepository usuarioRepository) {
+        return correo -> usuarioRepository.findByCorreo(correo.trim().toLowerCase())
                 .map(u -> User.withUsername(u.getCorreo()).password(u.getPassword()).build())
                 .orElseThrow(() -> new UsernameNotFoundException(correo));
     }
 
-    // CORS para todos los endpoints: cualquier origen, metodo y header
     @Bean
-    public CorsConfigurationSource corsConfigurationSource(){
+    public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOriginPatterns(List.of("*"));
         config.setAllowedMethods(List.of("*"));

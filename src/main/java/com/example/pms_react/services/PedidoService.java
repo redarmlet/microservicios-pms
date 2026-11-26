@@ -26,19 +26,19 @@ public class PedidoService {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
-    public List<Pedido> obtenerTodo(){
+    public List<Pedido> obtenerTodo() {
         return pedidoRepository.findAll();
     }
 
-    public Pedido obtenerPorId(int id){
+    public Pedido obtenerPorId(int id) {
         return pedidoRepository.findById(id).orElse(null);
     }
 
-    public List<Pedido> obtenerPorUsuario(int idUsuario){
-        return pedidoRepository.findByUsuarioIdUsuario(idUsuario);
+    public List<Pedido> obtenerPorCorreo(String correo) {
+        return pedidoRepository.findByUsuarioCorreoOrderByIdPedidoDesc(correo);
     }
 
-    public Pedido guardar(Pedido pedido){
+    public Pedido guardar(Pedido pedido) {
         Usuario usuario = usuarioRepository.findById(pedido.getUsuario().getIdUsuario()).orElse(null);
         if (usuario == null) {
             return null;
@@ -55,7 +55,7 @@ public class PedidoService {
         return pedidoRepository.save(pedido);
     }
 
-    public Pedido actualizar(int id, Pedido pedido){
+    public Pedido actualizar(int id, Pedido pedido) {
         Pedido existente = pedidoRepository.findById(id).orElse(null);
         if (existente == null) {
             return null;
@@ -73,7 +73,7 @@ public class PedidoService {
         return pedidoRepository.save(existente);
     }
 
-    public boolean eliminar(int id){
+    public boolean eliminar(int id) {
         if (!pedidoRepository.existsById(id)) {
             return false;
         }

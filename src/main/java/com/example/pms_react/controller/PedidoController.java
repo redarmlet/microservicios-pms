@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,12 +28,17 @@ public class PedidoController {
     private PedidoService pedidoService;
 
     @GetMapping("")
-    public List<Pedido> obtenerTodosLosPedidos(){
+    public List<Pedido> obtenerTodosLosPedidos() {
         return pedidoService.obtenerTodo();
     }
 
+    @GetMapping("/mis-pedidos")
+    public List<Pedido> obtenerMisPedidos(Authentication auth) {
+        return pedidoService.obtenerPorCorreo(auth.getName());
+    }
+
     @GetMapping("/{id}")
-    public ResponseEntity<Pedido> obtenerPedidoPorId(@PathVariable int id){
+    public ResponseEntity<Pedido> obtenerPedidoPorId(@PathVariable int id) {
         Pedido pedido = pedidoService.obtenerPorId(id);
         if (pedido == null) {
             return ResponseEntity.notFound().build();
@@ -40,13 +46,8 @@ public class PedidoController {
         return ResponseEntity.ok(pedido);
     }
 
-    @GetMapping("/usuario/{idUsuario}")
-    public List<Pedido> obtenerPedidosPorUsuario(@PathVariable int idUsuario){
-        return pedidoService.obtenerPorUsuario(idUsuario);
-    }
-
     @PostMapping("")
-    public ResponseEntity<Pedido> crearPedido(@RequestBody Pedido pedido){
+    public ResponseEntity<Pedido> crearPedido(@RequestBody Pedido pedido) {
         Pedido creado = pedidoService.guardar(pedido);
         if (creado == null) {
             return ResponseEntity.badRequest().build();
@@ -55,7 +56,7 @@ public class PedidoController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Pedido> actualizarPedido(@PathVariable int id, @RequestBody Pedido pedido){
+    public ResponseEntity<Pedido> actualizarPedido(@PathVariable int id, @RequestBody Pedido pedido) {
         Pedido actualizado = pedidoService.actualizar(id, pedido);
         if (actualizado == null) {
             return ResponseEntity.notFound().build();
@@ -64,7 +65,7 @@ public class PedidoController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarPedido(@PathVariable int id){
+    public ResponseEntity<Void> eliminarPedido(@PathVariable int id) {
         if (!pedidoService.eliminar(id)) {
             return ResponseEntity.notFound().build();
         }

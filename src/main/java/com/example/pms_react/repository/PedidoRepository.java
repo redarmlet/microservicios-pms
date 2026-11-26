@@ -10,6 +10,6 @@ import com.example.pms_react.models.entities.Pedido;
 @Repository
 public interface PedidoRepository extends JpaRepository<Pedido, Integer> {
 
-    List<Pedido> findByUsuarioIdUsuario(int idUsuario);
+    List<Pedido> findByUsuarioCorreoOrderByIdPedidoDesc(String correo);
 
 }

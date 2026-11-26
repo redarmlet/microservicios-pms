@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,12 +28,21 @@ public class UsuarioController {
     private UsuarioService usuarioService;
 
     @GetMapping("")
-    public List<Usuario> obtenerTodosLosUsuarios(){
+    public List<Usuario> obtenerTodosLosUsuarios() {
         return usuarioService.obtenerTodo();
     }
 
+    @GetMapping("/perfil")
+    public ResponseEntity<Usuario> obtenerPerfil(Authentication auth) {
+        Usuario usuario = usuarioService.obtenerPorCorreo(auth.getName());
+        if (usuario == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(usuario);
+    }
+
     @GetMapping("/{id}")
-    public ResponseEntity<Usuario> obtenerUsuarioPorId(@PathVariable int id){
+    public ResponseEntity<Usuario> obtenerUsuarioPorId(@PathVariable int id) {
         Usuario usuario = usuarioService.obtenerPorId(id);
         if (usuario == null) {
             return ResponseEntity.notFound().build();
@@ -41,12 +51,12 @@ public class UsuarioController {
     }
 
     @PostMapping("")
-    public ResponseEntity<Usuario> crearUsuario(@RequestBody Usuario usuario){
+    public ResponseEntity<Usuario> crearUsuario(@RequestBody Usuario usuario) {
         return ResponseEntity.status(HttpStatus.CREATED).body(usuarioService.guardar(usuario));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Usuario> actualizarUsuario(@PathVariable int id, @RequestBody Usuario usuario){
+    public ResponseEntity<Usuario> actualizarUsuario(@PathVariable int id, @RequestBody Usuario usuario) {
         Usuario actualizado = usuarioService.actualizar(id, usuario);
         if (actualizado == null) {
             return ResponseEntity.notFound().build();
@@ -55,7 +65,7 @@ public class UsuarioController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarUsuario(@PathVariable int id){
+    public ResponseEntity<Void> eliminarUsuario(@PathVariable int id) {
         if (!usuarioService.eliminar(id)) {
             return ResponseEntity.notFound().build();
         }

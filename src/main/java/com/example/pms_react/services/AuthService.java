@@ -24,16 +24,13 @@ public class AuthService {
     @Autowired
     private JwtService jwtService;
 
-    // devuelve false si el correo ya existe
-    public boolean registrar(Usuario usuario){
+    public boolean registrar(Usuario usuario) {
         String correo = usuario.getCorreo().trim().toLowerCase();
         if (usuarioRepository.existsByCorreo(correo)) {
             return false;
         }
         usuario.setCorreo(correo);
-        if (usuario.getTipo() == null || usuario.getTipo().isBlank()) {
-            usuario.setTipo("cliente");
-        }
+        usuario.setTipo("cliente");
         if (usuario.getFechaRegistro() == null) {
             usuario.setFechaRegistro(LocalDate.now());
         }
@@ -42,15 +39,15 @@ public class AuthService {
         return true;
     }
 
-    // devuelve null si las credenciales no son validas
-    public AuthResponse login(LoginRequest request){
+    public AuthResponse login(LoginRequest request) {
         String correo = request.getCorreo().trim().toLowerCase();
         Usuario usuario = usuarioRepository.findByCorreo(correo).orElse(null);
         if (usuario == null || !passwordEncoder.matches(request.getPassword(), usuario.getPassword())) {
             return null;
         }
-        String token = jwtService.generarToken(usuario.getCorreo());
-        return new AuthResponse(token, "Bearer", jwtService.getExpiracionSegundos());
+        String rol = usuario.getTipo().trim().toUpperCase();
+        String token = jwtService.generarToken(usuario.getCorreo(), rol);
+        return new AuthResponse(token, "Bearer", rol, jwtService.getExpiracionSegundos());
     }
 
 }
