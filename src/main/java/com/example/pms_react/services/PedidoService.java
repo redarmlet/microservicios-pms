@@ -9,10 +9,9 @@ import org.springframework.stereotype.Service;
 
 import com.example.pms_react.models.entities.DetallePedido;
 import com.example.pms_react.models.entities.Pedido;
-import com.example.pms_react.models.entities.Producto;
 import com.example.pms_react.models.entities.Usuario;
+import com.example.pms_react.repository.DetallePedidoRepository;
 import com.example.pms_react.repository.PedidoRepository;
-import com.example.pms_react.repository.ProductoRepository;
 import com.example.pms_react.repository.UsuarioRepository;
 
 @Service
@@ -22,10 +21,10 @@ public class PedidoService {
     private PedidoRepository pedidoRepository;
 
     @Autowired
-    private UsuarioRepository usuarioRepository;
+    private DetallePedidoRepository detallePedidoRepository;
 
     @Autowired
-    private ProductoRepository productoRepository;
+    private UsuarioRepository usuarioRepository;
 
     public List<Pedido> obtenerTodo(){
         return pedidoRepository.findAll();
@@ -47,24 +46,11 @@ public class PedidoService {
         pedido.setUsuario(usuario);
         pedido.setFecha(LocalDate.now());
 
-        int subtotal = 0;
-        for (DetallePedido detalle : pedido.getDetalles()) {
-            Producto producto = productoRepository.findById(detalle.getProducto().getIdProducto()).orElse(null);
-            if (producto == null) {
-                return null;
-            }
-            detalle.setProducto(producto);
-            detalle.setPedido(pedido);
-            detalle.setPrecioUnitario(producto.getPrecio());
-            subtotal += producto.getPrecio() * detalle.getCantidad();
-        }
-
         int descuento = calcularPorcentajeDescuento(usuario, pedido.getCodigoDescuento());
-        int montoDescuento = (int) Math.round(subtotal * descuento / 100.0);
+        int montoDescuento = (int) Math.round(pedido.getSubtotal() * descuento / 100.0);
 
-        pedido.setSubtotal(subtotal);
         pedido.setDescuento(descuento);
-        pedido.setTotal(subtotal - montoDescuento);
+        pedido.setTotal(pedido.getSubtotal() - montoDescuento);
 
         return pedidoRepository.save(pedido);
     }
@@ -91,6 +77,8 @@ public class PedidoService {
         if (!pedidoRepository.existsById(id)) {
             return false;
         }
+        List<DetallePedido> detalles = detallePedidoRepository.findByPedidoIdPedido(id);
+        detallePedidoRepository.deleteAll(detalles);
         pedidoRepository.deleteById(id);
         return true;
     }
